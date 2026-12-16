@@ -8,6 +8,10 @@ const BASE = process.env.WOZDATABASE_BASE_URL || 'https://wozdatabase.com';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 await Actor.init();
+const env = Actor.getEnv();
+const RUN = /^[A-Za-z0-9]{8,40}$/.test(env.actorRunId || '') ? env.actorRunId : null;
+const stats = {};
+let status = 'SUCCEEDED';
 try {
   const input = (await Actor.getInput()) || {};
   const key = process.env.WOZDATABASE_API_KEY;
@@ -16,14 +20,14 @@ try {
 
   async function api(path) {
     for (let attempt = 0; ; attempt++) {
-      const res = await fetch(BASE + path, { headers: { 'X-API-Key': key, 'User-Agent': 'wozdatabase-apify/1.0' }, signal: AbortSignal.timeout(30000) });
+      const res = await fetch(BASE + path, { headers: { 'X-API-Key': key, 'User-Agent': 'wozdatabase-apify/1.1', ...(RUN ? { 'X-Apify-Run': RUN } : {}) }, signal: AbortSignal.timeout(30000) });
       const body = await res.json().catch(() => ({}));
       if ((res.status === 429 || res.status >= 500) && attempt < 4) { await sleep(1000 * 2 ** attempt); continue; }
       return { status: res.status, body };
     }
   }
 
-  const stats = await run({
+  await run({
     addresses: input.addresses || [],
     postcodes: input.postcodes || [],
     includeHistory: input.includeHistory !== false,
@@ -39,11 +43,26 @@ try {
     },
     pushFree: row => Actor.pushData(row),
     log: m => log.info(m),
+    stats,
   });
   log.info(`Done: ${stats.paid} addresses returned, ${stats.notFound} not found, ${stats.invalid} invalid inputs${stats.stoppedByBudget ? ', stopped at the budget limit' : ''}.`);
   await Actor.setValue('STATS', stats);
 } catch (e) {
+  status = 'FAILED';
   log.exception(e, 'Run failed');
-  await Actor.fail(String(e.message || e));
 }
-await Actor.exit();
+// Bookkeeping for wozdatabase.com: what this run fetched (= credits we spent) and what Apify charged.
+// Checked against our own booking per run before the service account is ever topped up.
+if (RUN && process.env.WOZDATABASE_API_KEY) {
+  try {
+    const ppe = Actor.getChargingManager().getPricingInfo().isPayPerEvent;
+    const res = await fetch(BASE + '/v1/apify/report', {
+      method: 'POST', signal: AbortSignal.timeout(15000),
+      headers: { 'X-API-Key': process.env.WOZDATABASE_API_KEY, 'content-type': 'application/json', 'User-Agent': 'wozdatabase-apify/1.1' },
+      body: JSON.stringify({ run_id: RUN, apify_user: env.userId || null, fetched: stats.fetched ?? 0, charged: ppe ? (stats.paid ?? 0) : 0, ppe, status }),
+    });
+    if (!res.ok) log.warning(`Usage report answered ${res.status}`);
+  } catch (e) { log.warning(`Usage report failed: ${e.message}`); }
+}
+if (status === 'FAILED') await Actor.fail('Run failed, see the log.');
+else await Actor.exit();

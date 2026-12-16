@@ -41,8 +41,9 @@ export function toRow(a, input, includeHistory = true) {
  * per row and returns {stop:boolean} when the user's budget is used up; `pushFree(row)` stores rows
  * that cost nothing (not found / invalid input); `canAfford()` returns how many paid rows still fit.
  */
-export async function run({ addresses = [], postcodes = [], includeHistory = true }, { api, pushPaid, pushFree, canAfford, log = () => {} }) {
-  const stats = { paid: 0, notFound: 0, invalid: 0, stoppedByBudget: false };
+export async function run({ addresses = [], postcodes = [], includeHistory = true }, { api, pushPaid, pushFree, canAfford, log = () => {}, stats: into = {} }) {
+  // Counters live in the caller's object, so they survive a run that throws halfway.
+  const stats = Object.assign(into, { paid: 0, fetched: 0, notFound: 0, invalid: 0, stoppedByBudget: false });
   const jobs = [
     ...addresses.map(a => ({ kind: 'adres', raw: a, q: parseAddress(a) })),
     ...postcodes.map(p => ({ kind: 'postcode', raw: p, q: normPostcode(p) })),
@@ -59,6 +60,7 @@ export async function run({ addresses = [], postcodes = [], includeHistory = tru
     if (status === 400) { stats.invalid++; await pushFree({ input, found: false, error: 'invalid_input', message: body?.error?.message }); continue; }
     if (status !== 200) throw new Error(`WOZ API answered ${status} ${body?.error?.code || ''}: ${body?.error?.message || ''}`);
     const rows = (body.resultaten || []).map(a => toRow(a, input, includeHistory));
+    stats.fetched += Number.isInteger(body.credits_gebruikt) ? body.credits_gebruikt : rows.length;
     const res = await pushPaid(rows);
     stats.paid += res.charged ?? rows.length;
     if (res.stop) { stats.stoppedByBudget = true; log('Budget limit reached, stopping.'); break; }

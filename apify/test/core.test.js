@@ -30,7 +30,7 @@ function harness({ budget = Infinity, api }) {
 test('charges found addresses, not-found and invalid are free', async () => {
   const h = harness({ api: async p => p.includes('huisnummer=404') ? { status: 404, body: {} } : { status: 200, body: { resultaten: [A(1)] } } });
   const s = await run({ addresses: ['2803WG 1', '2803WG 404', 'nonsense'] }, h.deps);
-  assert.deepEqual(s, { paid: 1, notFound: 1, invalid: 1, stoppedByBudget: false });
+  assert.deepEqual(s, { paid: 1, fetched: 1, notFound: 1, invalid: 1, stoppedByBudget: false });
   assert.equal(h.paid[0].woz_waarde, 271000);
   assert.deepEqual(h.free.map(r => r.error), ['not_found', 'invalid_input']);
 });
@@ -50,4 +50,13 @@ test('history can be left out; API errors stop the run', async () => {
   assert.equal('woz_historie' in h.paid[0], false);
   const h2 = harness({ api: async () => ({ status: 402, body: { error: { code: 'no_credits', message: 'op' } } }) });
   await assert.rejects(run({ addresses: ['2803WG 1'] }, h2.deps), /402 no_credits/);
+});
+
+test('counts fetched credits and keeps counters when a call fails halfway', async () => {
+  const stats = {};
+  let n = 0;
+  const api = async () => (++n === 1 ? { status: 200, body: { resultaten: [{ postcode: '2803WG' }, { postcode: '2803WG' }], credits_gebruikt: 2 } } : { status: 500, body: {} });
+  await assert.rejects(run({ addresses: ['2803WG 159', '2803WG 160'] }, { api, pushPaid: async r => ({ charged: r.length - 1 }), pushFree: async () => {}, canAfford: () => 99, stats }));
+  assert.equal(stats.fetched, 2);
+  assert.equal(stats.paid, 1);
 });
