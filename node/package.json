@@ -1,0 +1,16 @@
+{
+  "name": "wozdatabase",
+  "version": "1.0.0",
+  "description": "Node/JavaScript client for the WOZ API of wozdatabase.com: WOZ value and WOZ history (2014-2025) per Dutch address or postcode",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" } },
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["woz", "woz-waarde", "bag", "kadaster", "netherlands", "real-estate", "api"],
+  "homepage": "https://wozdatabase.com",
+  "repository": { "type": "git", "url": "git+https://github.com/WhereisWaldo1337/wozdatabase-clients.git", "directory": "node" },
+  "license": "MIT"
+}

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wozdatabase"
+version = "1.0.0"
+description = "Python client for the WOZ API of wozdatabase.com: WOZ value and WOZ history (2014-2025) per Dutch address or postcode"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.8"
+keywords = ["woz", "woz-waarde", "bag", "kadaster", "netherlands", "real-estate", "api"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Office/Business",
+  "Natural Language :: Dutch",
+]
+
+[project.urls]
+Homepage = "https://wozdatabase.com"
+Documentation = "https://wozdatabase.com/docs"
+Source = "https://github.com/WhereisWaldo1337/wozdatabase-clients"
+
+[tool.setuptools.packages.find]
+where = ["src"]
