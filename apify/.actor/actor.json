@@ -1,0 +1,22 @@
+{
+  "actorSpecification": 1,
+  "name": "woz-waarde-api",
+  "title": "WOZ Value API Netherlands (WOZ-waarde + history 2014-2025)",
+  "description": "WOZ value (WOZ-waarde) and full WOZ history 2014-2025 for any Dutch address or whole postcode, plus build year, floor area and use (BAG). Instant, no browser, pay per address.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "WOZ values",
+          "transformation": { "fields": ["input", "found", "postcode", "huisnummer", "huisletter", "toevoeging", "straat", "woonplaats", "woz_waarde", "woz_peildatum", "bouwjaar", "oppervlakte_m2", "gebruiksdoel", "error"] },
+          "display": { "component": "table" }
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,7 @@ uit de BAG. Per adres of voor een hele postcode in één call.
 |---|---|---|
 | Python 3.8+ | [`python/`](python) | `pip install wozdatabase` |
 | Node 18+ / JavaScript | [`node/`](node) | `npm install wozdatabase` |
+| Apify (no code) | [`apify/`](apify) | WOZ Value API Actor in the Apify Store |
 
 Beide clients hebben geen afhankelijkheden.
 

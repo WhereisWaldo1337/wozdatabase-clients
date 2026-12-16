@@ -1,0 +1,26 @@
+{
+  "title": "WOZ Value API input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "addresses": {
+      "title": "Addresses",
+      "type": "array",
+      "description": "One address per line: postcode and house number, optionally a letter or addition. Examples: \"2803WG 159\", \"1012 AB 5A\", \"3511AB 12-2\".",
+      "editor": "stringList",
+      "prefill": ["2803WG 159"]
+    },
+    "postcodes": {
+      "title": "Whole postcodes",
+      "type": "array",
+      "description": "Every address in these postcodes (max. 500 per postcode). Each address returned is charged as one result.",
+      "editor": "stringList"
+    },
+    "includeHistory": {
+      "title": "Include WOZ history",
+      "type": "boolean",
+      "description": "Add all WOZ values since 2014 to every result (no extra cost).",
+      "default": true
+    }
+  }
+}

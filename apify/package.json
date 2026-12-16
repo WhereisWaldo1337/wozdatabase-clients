@@ -1,0 +1,11 @@
+{
+  "name": "woz-waarde-api-actor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Apify Actor: WOZ value and WOZ history (2014-2025) for Dutch addresses and postcodes, via wozdatabase.com",
+  "main": "src/main.js",
+  "scripts": { "start": "node src/main.js", "test": "node --test" },
+  "dependencies": { "apify": "^3.4.0" },
+  "license": "MIT"
+}
